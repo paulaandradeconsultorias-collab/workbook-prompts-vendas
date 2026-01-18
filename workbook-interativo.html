@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workbook Interativo - Prompts de Vendas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Brand Guide Comercial Pro */
+            --primary: #1A1A1A;
+            /* Grafite profundo */
+            --secondary: #333333;
+            /* Cinza escuro */
+            --accent: #D4AF37;
+            /* Dourado premium */
+            --dark: #000000;
+            /* Preto */
+            --light: #FAFAFA;
+            /* Off-white */
+            --white: #FFFFFF;
+            /* Branco puro */
+            --border: #E0E0E0;
+            /* Cinza claro */
+            --success: #2D5016;
+            /* Verde escuro discreto */
+            --warning: #8B6914;
+            /* Dourado escuro */
+            --danger: #8B1A1A;
+            /* Vermelho escuro */
+            --bg-card: #F5F5F5;
+            /* Cinza muito claro */
+            --text-primary: #000000;
+            /* Títulos */
+            --text-secondary: #4A4A4A;
+            /* Textos */
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--light);
+            min-height: 100vh;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .header {
+            background: var(--white);
+            color: var(--text-primary);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-family: 'Montserrat', 'Inter', sans-serif;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            background: var(--bg-card);
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 1.5rem;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            background: var(--accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+        }
+
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            background: var(--light);
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .nav-tab.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--success);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .exercise-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .exercise-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .exercise-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .exercise-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 16px rgba(212, 175, 55, 0.15);
+        }
+
+        .exercise-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Montserrat', 'Inter', sans-serif;
+        }
+
+        .exercise-title::before {
+            content: '📝';
+            font-size: 1.8rem;
+        }
+
+        .exercise-description {
+            color: #6B7280;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--light);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-group:hover {
+            background: #E5E7EB;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: var(--white);
+        }
+
+        .btn-secondary:hover {
+            background: var(--warning);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .feedback {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            display: none;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.success {
+            background: #D1FAE5;
+            border: 2px solid var(--success);
+            color: #065F46;
+        }
+
+        .feedback.warning {
+            background: #FEF3C7;
+            border: 2px solid var(--warning);
+            color: #92400E;
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .example-box {
+            background: #F3F4F6;
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .example-box.good {
+            border-left-color: var(--success);
+            background: #ECFDF5;
+        }
+
+        .example-box.bad {
+            border-left-color: var(--danger);
+            background: #FEE2E2;
+        }
+
+        .example-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+            border-radius: 12px 0 0 12px;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 250px;
+            background-color: var(--dark);
+            color: var(--white);
+            text-align: center;
+            border-radius: 8px;
+            padding: 0.75rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.875rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #E8F5E9;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-warning {
+            background: #FFF9E6;
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .badge-info {
+            background: #E3F2FD;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .content {
+                padding: 1rem;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Workbook Interativo</h1>
+            <p>Criando Prompts de Vendas Efetivos</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="completedCount">0</div>
+                    <div class="stat-label">Exercícios Completos</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, var(--secondary) 0%, #059669 100%);">
+                    <div class="stat-number">10</div>
+                    <div class="stat-label">Total de Exercícios</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, var(--accent) 0%, #D97706 100%);">
+                    <div class="stat-number" id="progressPercent">0%</div>
+                    <div class="stat-label">Progresso</div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" id="navTabs">
+                <button class="nav-tab active" data-exercise="1">Exercício 1</button>
+                <button class="nav-tab" data-exercise="2">Exercício 2</button>
+                <button class="nav-tab" data-exercise="3">Exercício 3</button>
+                <button class="nav-tab" data-exercise="4">Exercício 4</button>
+                <button class="nav-tab" data-exercise="5">Exercício 5</button>
+                <button class="nav-tab" data-exercise="6">Exercício 6</button>
+                <button class="nav-tab" data-exercise="7">Exercício 7</button>
+                <button class="nav-tab" data-exercise="8">Exercício 8</button>
+                <button class="nav-tab" data-exercise="9">Exercício 9</button>
+                <button class="nav-tab" data-exercise="10">Exercício 10</button>
+            </nav>
+
+            <!-- Exercício 1 -->
+            <div class="exercise-section active" id="exercise1">
+                <div class="exercise-card">
+                    <h2 class="exercise-title">Entendendo Prompts</h2>
+                    <p class="exercise-description">
+                        Vamos começar identificando se os prompts abaixo são vagos ou específicos.
+                        Isso vai te ajudar a reconhecer a diferença entre instruções efetivas e ineficazes.
+                    </p>
+
+                    <div class="input-group">
+                        <label class="input-label">Marque os prompts que são ESPECÍFICOS:</label>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="q1_1" data-correct="false">
+                            <label for="q1_1">"Venda nosso produto"</label>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="q1_2" data-correct="true">
+                            <label for="q1_2">"Você é Maria, SDR da TechCorp, especializada em qualificar leads B2B do
+                                setor de tecnologia"</label>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="q1_3" data-correct="false">
+                            <label for="q1_3">"Responda o cliente"</label>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="q1_4" data-correct="true">
+                            <label for="q1_4">"Ao receber uma objeção de preço, pergunte sobre o ROI atual e apresente
+                                case similar"</label>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="q1_5" data-correct="false">
+                            <label for="q1_5">"Seja profissional"</label>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="checkExercise1()">
+                            ✓ Verificar Respostas
+                        </button>
+                        <button class="btn btn-outline" onclick="showHint(1)">
+                            💡 Ver Dica
+                        </button>
+                    </div>
+
+                    <div class="feedback" id="feedback1"></div>
+                </div>
+
+                <div class="exercise-card">
+                    <h3 class="exercise-title">Parte B: Transforme Vago em Específico</h3>
+                    <p class="exercise-description">
+                        Agora é sua vez! Pegue este prompt vago e transforme em algo específico e efetivo.
+                    </p>
+
+                    <div class="example-box bad">
+                        <div class="example-title">❌ Prompt Vago:</div>
+                        <p>"Você é um vendedor. Ajude o cliente."</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Seu Prompt Melhorado:</label>
+                        <textarea class="input-field" id="prompt1" placeholder="Digite aqui seu prompt específico...
+
+Dica: Inclua identidade, contexto, objetivo e método!"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="saveAnswer(1)">
+                            💾 Salvar Resposta
+                        </button>
+                        <button class="btn btn-outline" onclick="showExample(1)">
+                            📖 Ver Exemplo
+                        </button>
+                    </div>
+
+                    <div class="feedback" id="feedback1b"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextExercise(2)">
+                        Próximo Exercício →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Exercício 2 -->
+            <div class="exercise-section" id="exercise2">
+                <div class="exercise-card">
+                    <h2 class="exercise-title">Os 4 Pilares</h2>
+                    <p class="exercise-description">
+                        Identifique cada um dos 4 pilares no prompt abaixo.
+                    </p>
+
+                    <div class="example-box">
+                        <p style="font-family: monospace; line-height: 1.8;">
+                            Você é João, Account Executive da CloudSales, vendendo CRM para PMEs.<br>
+                            Seu objetivo é agendar demonstrações com leads qualificados.<br>
+                            Use abordagem consultiva: pergunte sobre dores, escute ativamente,
+                            apresente solução conectada às necessidades.<br>
+                            Nunca fale de preço antes de qualificar.
+                        </p>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">PILAR 1 - CONTEXTO:</label>
+                        <textarea class="input-field" id="pilar1" style="min-height: 60px;"
+                            placeholder="Identifique o contexto no prompt acima..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">PILAR 2 - OBJETIVO:</label>
+                        <textarea class="input-field" id="pilar2" style="min-height: 60px;"
+                            placeholder="Identifique o objetivo no prompt acima..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">PILAR 3 - MÉTODO:</label>
+                        <textarea class="input-field" id="pilar3" style="min-height: 60px;"
+                            placeholder="Identifique o método no prompt acima..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">PILAR 4 - RESTRIÇÕES:</label>
+                        <textarea class="input-field" id="pilar4" style="min-height: 60px;"
+                            placeholder="Identifique as restrições no prompt acima..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="checkExercise2()">
+                            ✓ Verificar Respostas
+                        </button>
+                        <button class="btn btn-secondary" onclick="saveAnswer(2)">
+                            💾 Salvar Respostas
+                        </button>
+                    </div>
+
+                    <div class="feedback" id="feedback2"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-outline" onclick="prevExercise(1)">
+                        ← Exercício Anterior
+                    </button>
+                    <button class="btn btn-primary" onclick="nextExercise(3)">
+                        Próximo Exercício →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Exercício 3 -->
+            <div class="exercise-section" id="exercise3">
+                <div class="exercise-card">
+                    <h2 class="exercise-title">Tratamento de Objeções</h2>
+                    <p class="exercise-description">
+                        Crie respostas consultivas (não defensivas) para cada objeção comum.
+                    </p>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="badge badge-warning">Objeção 1</span> "Está muito caro"
+                        </label>
+                        <textarea class="input-field" id="objection1" placeholder="Sua resposta consultiva...
+
+Dica: Valide a preocupação e redirecione para valor, não preço."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="badge badge-warning">Objeção 2</span> "Não tenho tempo agora"
+                        </label>
+                        <textarea class="input-field" id="objection2"
+                            placeholder="Sua resposta consultiva..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="badge badge-warning">Objeção 3</span> "Já tenho um fornecedor"
+                        </label>
+                        <textarea class="input-field" id="objection3"
+                            placeholder="Sua resposta consultiva..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="saveAnswer(3)">
+                            💾 Salvar Respostas
+                        </button>
+                        <button class="btn btn-outline" onclick="showExample(3)">
+                            📖 Ver Exemplos
+                        </button>
+                    </div>
+
+                    <div class="feedback" id="feedback3"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-outline" onclick="prevExercise(2)">
+                        ← Exercício Anterior
+                    </button>
+                    <button class="btn btn-primary" onclick="nextExercise(4)">
+                        Próximo Exercício →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Placeholder para exercícios 4-10 -->
+            <div class="exercise-section" id="exercise4">
+                <div class="exercise-card">
+                    <h2 class="exercise-title">Identificando Erros</h2>
+                    <p class="exercise-description">Em desenvolvimento...</p>
+                </div>
+            </div>
+
+            <div class="exercise-section" id="exercise5">
+                <div class="exercise-card">
+                    <h2 class="exercise-title">Estruturando um Prompt Completo</h2>
+                    <p class="exercise-description">Em desenvolvimento...</p>
+                </div>
+            </div>
+
+            <!-- Continue para exercícios 6-10... -->
+
+        </div>
+    </div>
+
+    <script>
+        // Estado da aplicação
+        let completedExercises = new Set();
+        let savedAnswers = {};
+
+        // Carregar progresso salvo
+        function loadProgress() {
+            const saved = localStorage.getItem('workbookProgress');
+            if (saved) {
+                const data = JSON.parse(saved);
+                completedExercises = new Set(data.completed || []);
+                savedAnswers = data.answers || {};
+                updateProgress();
+                updateTabs();
+            }
+        }
+
+        // Salvar progresso
+        function saveProgress() {
+            const data = {
+                completed: Array.from(completedExercises),
+                answers: savedAnswers
+            };
+            localStorage.setItem('workbookProgress', JSON.stringify(data));
+        }
+
+        // Atualizar barra de progresso
+        function updateProgress() {
+            const total = 10;
+            const completed = completedExercises.size;
+            const percent = (completed / total) * 100;
+
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('progressPercent').textContent = Math.round(percent) + '%';
+        }
+
+        // Atualizar tabs
+        function updateTabs() {
+            completedExercises.forEach(num => {
+                const tab = document.querySelector(`[data-exercise="${num}"]`);
+                if (tab) tab.classList.add('completed');
+            });
+        }
+
+        // Navegação entre exercícios
+        function showExercise(num) {
+            document.querySelectorAll('.exercise-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.getElementById('exercise' + num).classList.add('active');
+            document.querySelector(`[data-exercise="${num}"]`).classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextExercise(num) {
+            showExercise(num);
+        }
+
+        function prevExercise(num) {
+            showExercise(num);
+        }
+
+        // Event listeners para tabs
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const exerciseNum = tab.dataset.exercise;
+                showExercise(exerciseNum);
+            });
+        });
+
+        // Verificar Exercício 1
+        function checkExercise1() {
+            const checkboxes = [
+                { id: 'q1_1', correct: false },
+                { id: 'q1_2', correct: true },
+                { id: 'q1_3', correct: false },
+                { id: 'q1_4', correct: true },
+                { id: 'q1_5', correct: false }
+            ];
+
+            let allCorrect = true;
+            let correctCount = 0;
+
+            checkboxes.forEach(item => {
+                const checkbox = document.getElementById(item.id);
+                const isChecked = checkbox.checked;
+                const shouldBeChecked = item.correct;
+
+                if (isChecked === shouldBeChecked) {
+                    correctCount++;
+                } else {
+                    allCorrect = false;
+                }
+            });
+
+            const feedback = document.getElementById('feedback1');
+            feedback.classList.add('show');
+
+            if (allCorrect) {
+                feedback.className = 'feedback show success';
+                feedback.innerHTML = `
+                    <div class="feedback-title">🎉 Perfeito!</div>
+                    <p>Você acertou todas! Agora você consegue identificar a diferença entre prompts vagos e específicos.</p>
+                    <p><strong>Dica:</strong> Prompts específicos sempre incluem contexto, objetivo claro e método detalhado.</p>
+                `;
+                completedExercises.add(1);
+                updateProgress();
+                updateTabs();
+                saveProgress();
+                celebrate();
+            } else {
+                feedback.className = 'feedback show warning';
+                feedback.innerHTML = `
+                    <div class="feedback-title">⚠️ Quase lá!</div>
+                    <p>Você acertou ${correctCount} de 5. Revise os conceitos:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>Prompts vagos: Genéricos, sem contexto, objetivos unclear</li>
+                        <li>Prompts específicos: Detalhados, com papel definido, objetivo claro</li>
+                    </ul>
+                `;
+            }
+        }
+
+        // Verificar Exercício 2
+        function checkExercise2() {
+            const answers = {
+                pilar1: document.getElementById('pilar1').value.toLowerCase(),
+                pilar2: document.getElementById('pilar2').value.toLowerCase(),
+                pilar3: document.getElementById('pilar3').value.toLowerCase(),
+                pilar4: document.getElementById('pilar4').value.toLowerCase()
+            };
+
+            const keywords = {
+                pilar1: ['joão', 'cloudsales', 'crm', 'pmes'],
+                pilar2: ['agendar', 'demonstrações', 'qualificados'],
+                pilar3: ['consultiva', 'pergunte', 'escute', 'apresente'],
+                pilar4: ['nunca', 'preço', 'qualificar']
+            };
+
+            let score = 0;
+            Object.keys(keywords).forEach(pilar => {
+                const hasKeywords = keywords[pilar].some(keyword =>
+                    answers[pilar].includes(keyword)
+                );
+                if (hasKeywords) score++;
+            });
+
+            const feedback = document.getElementById('feedback2');
+            feedback.classList.add('show');
+
+            if (score >= 3) {
+                feedback.className = 'feedback show success';
+                feedback.innerHTML = `
+                    <div class="feedback-title">✅ Muito bem!</div>
+                    <p>Você identificou corretamente os pilares principais!</p>
+                    <p><strong>Gabarito:</strong></p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li><strong>Contexto:</strong> João, Account Executive da CloudSales, vendendo CRM para PMEs</li>
+                        <li><strong>Objetivo:</strong> Agendar demonstrações com leads qualificados</li>
+                        <li><strong>Método:</strong> Abordagem consultiva (perguntar, escutar, apresentar)</li>
+                        <li><strong>Restrições:</strong> Nunca falar de preço antes de qualificar</li>
+                    </ul>
+                `;
+                completedExercises.add(2);
+                updateProgress();
+                updateTabs();
+                saveProgress();
+                celebrate();
+            } else {
+                feedback.className = 'feedback show warning';
+                feedback.innerHTML = `
+                    <div class="feedback-title">💡 Revise os conceitos</div>
+                    <p>Você identificou ${score} de 4 pilares. Veja o gabarito acima e tente novamente!</p>
+                `;
+            }
+        }
+
+        // Salvar resposta
+        function saveAnswer(exerciseNum) {
+            const feedback = document.getElementById('feedback' + exerciseNum + (exerciseNum === 1 ? 'b' : ''));
+            feedback.className = 'feedback show success';
+            feedback.innerHTML = `
+                <div class="feedback-title">💾 Resposta Salva!</div>
+                <p>Sua resposta foi salva localmente. Continue praticando!</p>
+            `;
+
+            // Salvar no localStorage
+            if (exerciseNum === 1) {
+                savedAnswers.prompt1 = document.getElementById('prompt1').value;
+            } else if (exerciseNum === 2) {
+                savedAnswers.pilares = {
+                    pilar1: document.getElementById('pilar1').value,
+                    pilar2: document.getElementById('pilar2').value,
+                    pilar3: document.getElementById('pilar3').value,
+                    pilar4: document.getElementById('pilar4').value
+                };
+            } else if (exerciseNum === 3) {
+                savedAnswers.objections = {
+                    obj1: document.getElementById('objection1').value,
+                    obj2: document.getElementById('objection2').value,
+                    obj3: document.getElementById('objection3').value
+                };
+            }
+
+            saveProgress();
+        }
+
+        // Mostrar dica
+        function showHint(exerciseNum) {
+            const feedback = document.getElementById('feedback' + exerciseNum);
+            feedback.className = 'feedback show warning';
+            feedback.innerHTML = `
+                <div class="feedback-title">💡 Dica</div>
+                <p>Prompts específicos têm estas características:</p>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>✅ Definem claramente quem é a IA (papel/identidade)</li>
+                    <li>✅ Dão contexto sobre o negócio/situação</li>
+                    <li>✅ Especificam o objetivo de forma mensurável</li>
+                    <li>✅ Explicam o método/processo passo a passo</li>
+                </ul>
+            `;
+        }
+
+        // Mostrar exemplo
+        function showExample(exerciseNum) {
+            const feedback = document.getElementById('feedback' + exerciseNum + (exerciseNum === 1 ? 'b' : ''));
+            feedback.className = 'feedback show success';
+
+            if (exerciseNum === 1) {
+                feedback.innerHTML = `
+                    <div class="feedback-title">📖 Exemplo de Resposta</div>
+                    <div class="example-box good" style="margin-top: 1rem;">
+                        <p><strong>Identidade:</strong> Você é Carlos, Consultor de Vendas da SolutionTech, com 5 anos de experiência em vendas B2B.</p>
+                        <p><strong>Contexto:</strong> Vendemos sistema de gestão para empresas de 20-100 funcionários. Nosso diferencial é simplicidade e suporte em português.</p>
+                        <p><strong>Objetivo:</strong> Qualificar leads via WhatsApp, identificando dor, orçamento e timing para agendar demonstração.</p>
+                        <p><strong>Método:</strong> 1) Cumprimente, 2) Pergunte sobre a dor, 3) Entenda o impacto, 4) Se qualificado, agende demo.</p>
+                    </div>
+                `;
+            } else if (exerciseNum === 3) {
+                feedback.innerHTML = `
+                    <div class="feedback-title">📖 Exemplos de Respostas</div>
+                    <div class="example-box good" style="margin-top: 1rem;">
+                        <p><strong>"Está muito caro":</strong></p>
+                        <p>"Entendo sua preocupação com investimento. Vamos olhar juntos o custo x benefício? Quanto você perde hoje com [problema]? Nossos clientes recuperam o investimento em média em 3 meses."</p>
+                    </div>
+                    <div class="example-box good" style="margin-top: 1rem;">
+                        <p><strong>"Não tenho tempo":</strong></p>
+                        <p>"Entendo perfeitamente. Posso te enviar um vídeo de 3 minutos mostrando como funciona? Aí você vê no seu tempo e me fala o que achou."</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Celebração
+        function celebrate() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = ['#2563EB', '#10B981', '#F59E0B'][Math.floor(Math.random() * 3)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // Inicializar
+        loadProgress();
+    </script>
+</body>
+
+</html>
